@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URLens — Live Link & Phishing Guard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        width: 360px;
+        background: #09090b;
+        color: #f4f4f5;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        padding: 14px 16px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 11px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand-title {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+      }
+
+      .live-pill {
+        font-size: 11px;
+        font-weight: 600;
+        color: #a5b4fc;
+        background: rgba(99, 102, 241, 0.16);
+        border: 1px solid rgba(99, 102, 241, 0.45);
+        border-radius: 999px;
+        padding: 2px 9px;
+      }
+
+      .api-badge {
+        font-size: 12px;
+        color: #9ca3af;
+        font-weight: 500;
+      }
+
+      /* Search Row */
+      .search-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .url-input {
+        flex: 1;
+        min-width: 0;
+        background: #14151a;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        color: #f4f4f5;
+        font-size: 12.5px;
+        padding: 9px 11px;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+
+      .url-input::placeholder {
+        color: #71717a;
+      }
+
+      .url-input:focus {
+        border-color: #6366f1;
+      }
+
+      .scan-btn {
+        background: #ffffff;
+        color: #09090b;
+        border: none;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 9px 16px;
+        cursor: pointer;
+        transition: opacity 0.15s ease;
+      }
+
+      .scan-btn:hover {
+        opacity: 0.9;
+      }
+
+      .scan-btn:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+
+      /* Idle & Loading States */
+      .state-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #111217;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        color: #a1a1aa;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .loading-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #c7d2fe;
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(129, 140, 248, 0.25);
+        border-top-color: #818cf8;
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Result Card */
+      .result-card {
+        margin-top: 11px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #11131a;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .verdict-text {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .score-pill {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .risk-low .verdict-text {
+        color: #34d399;
+      }
+      .risk-low .score-pill {
+        color: #34d399;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+
+      .risk-medium .verdict-text {
+        color: #fbbf24;
+      }
+      .risk-medium .score-pill {
+        color: #fbbf24;
+        background: rgba(245, 158, 11, 0.15);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+
+      .risk-high .verdict-text {
+        color: #f87171;
+      }
+      .risk-high .score-pill {
+        color: #f87171;
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 7px;
+        font-size: 11.5px;
+        color: #9ca3af;
+      }
+
+      .domain-chip {
+        color: #e4e4e7;
+        font-weight: 600;
+      }
+
+      .tag-badge {
+        font-size: 10.5px;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #d4d4d8;
+      }
+
+      .summary-text {
+        font-size: 12px;
+        color: #e4e4e7;
+        line-height: 1.42;
+        margin-bottom: 8px;
+      }
+
+      .signals-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .signal-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11.5px;
+        color: #d4d4d8;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .dot-pass {
+        background: #10b981;
+      }
+      .dot-warn {
+        background: #f59e0b;
+      }
+      .dot-fail {
+        background: #ef4444;
+      }
+
+      .error-box {
+        margin-top: 10px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      /* Footer & Collapsible Backend Drawer */
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 11.5px;
+        color: #71717a;
+      }
+
+      .backend-toggle {
+        background: none;
+        border: none;
+        color: #818cf8;
+        font-size: 11.5px;
+        text-decoration: underline;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .api-drawer {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 9px;
+      }
+
+      .api-input {
+        flex: 1;
+        background: #14151a;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        color: #e4e4e7;
+        font-size: 11.5px;
+        padding: 6px 9px;
+        outline: none;
+      }
+
+      .save-btn {
+        background: #6366f1;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="brand-group">
+        <span class="brand-title">URLens</span>
+        <span class="live-pill">Live Guard</span>
+      </div>
+      <span id="apiBadge" class="api-badge">Local API</span>
+    </div>
+
+    <div class="search-row">
+      <input
+        id="urlInput"
+        class="url-input"
+        type="text"
+        placeholder="Paste any URL to inspect..."
+        autocomplete="off"
+      />
+      <button id="scanBtn" class="scan-btn" type="button">Scan</button>
+    </div>
+
+    <div id="idleBox" class="state-box hidden">
+      Open a webpage tab or paste a link above to inspect it.
+    </div>
+
+    <div id="loadingBox" class="state-box hidden">
+      <div class="loading-row">
+        <span class="spinner"></span>
+        <span id="loadingText">Inspecting URL &amp; live threat feeds...</span>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error-box hidden"></div>
+
+    <div id="resultBox" class="result-card hidden"></div>
+
+    <div class="footer">
+      <span>FastAPI + ML Threat Engine</span>
+      <button id="toggleApiBtn" class="backend-toggle" type="button">Backend URL</button>
+    </div>
+
+    <div id="apiDrawer" class="api-drawer hidden">
+      <input
+        id="apiUrlInput"
+        class="api-input"
+        type="text"
+        value="http://127.0.0.1:8000"
+        placeholder="http://127.0.0.1:8000"
+      />
+      <button id="saveApiBtn" class="save-btn" type="button">Save</button>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

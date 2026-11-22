@@ -1,0 +1,50 @@
+{
+  "dataset_rows": 3000,
+  "dataset_source": "synthetic_bootstrap",
+  "architecture": "Hybrid ML (16 Lexical/Structural Features) + Live Threat/WHOIS/SSL/HTML Rules",
+  "winning_model": "LightGBM Classifier",
+  "benchmarks": [
+    {
+      "model": "LightGBM Classifier",
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "roc_auc": 1.0
+    },
+    {
+      "model": "Random Forest (200 Trees)",
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "roc_auc": 1.0
+    },
+    {
+      "model": "Gradient Boosting",
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "roc_auc": 1.0
+    },
+    {
+      "model": "Logistic Regression (Scaled)",
+      "accuracy": 100.0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1_score": 100.0,
+      "roc_auc": 1.0
+    }
+  ],
+  "confusion_matrix": [
+    [
+      300,
+      0
+    ],
+    [
+      0,
+      300
+    ]
+  ]
+}
