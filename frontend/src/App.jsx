@@ -290,6 +290,111 @@ const QUIZ_QUESTIONS = [
       },
     ],
   },
+  {
+    prompt: "You see a login page address using numbers instead of a domain name. What should you think?",
+    options: [
+      {
+        text: "http://192.0.2.45/bank/login",
+        isSafe: false,
+        reason: "Risky! Real banks and major services use named domains, not raw IP addresses, especially over plain HTTP.",
+      },
+      {
+        text: "https://netbanking.hdfcbank.com/netbanking/",
+        isSafe: true,
+        reason: "Correct! The domain ends in hdfcbank.com and uses HTTPS.",
+      },
+    ],
+  },
+  {
+    prompt: "A link starts with 'xn--' in the web address. What trick is that usually hiding?",
+    options: [
+      {
+        text: "http://xn--pple-43d.com/signin",
+        isSafe: false,
+        reason: "Punycode / IDN homograph trick! Attackers use lookalike characters from other scripts to mimic brands like Apple.",
+      },
+      {
+        text: "https://appleid.apple.com/",
+        isSafe: true,
+        reason: "Correct! It clearly belongs to apple.com and uses HTTPS.",
+      },
+    ],
+  },
+  {
+    prompt: "A friend forwards a 'free movie pass' link with extra hyphens and random words. Which is safer to inspect carefully?",
+    options: [
+      {
+        text: "http://netflix-free-login-security-check.test/auth",
+        isSafe: false,
+        reason: "Red flag! Stacking brand names with extra hyphens and words like 'free', 'login', and 'security-check' is common in fake pages.",
+      },
+      {
+        text: "https://www.netflix.com/login",
+        isSafe: true,
+        reason: "Correct! The actual domain is netflix.com.",
+      },
+    ],
+  },
+  {
+    prompt: "You get a parcel delivery text with a shortened link. Why can't you trust a short link at first glance?",
+    options: [
+      {
+        text: "https://bit.ly/3xK9pQr — 'IndiaPost parcel held, pay ₹19 fee'",
+        isSafe: false,
+        reason: "Shorteners hide the real destination until opened or unrolled. Always verify delivery updates on the official site or app.",
+      },
+      {
+        text: "https://www.indiapost.gov.in/",
+        isSafe: true,
+        reason: "Correct! It uses an official government domain (.gov.in) with HTTPS.",
+      },
+    ],
+  },
+  {
+    prompt: "A job offer email asks you to enter your password on a form link. Which one is a spoof?",
+    options: [
+      {
+        text: "http://linkedln-careers-portal.test/signin",
+        isSafe: false,
+        reason: "Look closely at 'linkedln' — the 'i' is replaced with a lowercase 'L' ('l'), and it isn't linkedin.com.",
+      },
+      {
+        text: "https://www.linkedin.com/jobs/",
+        isSafe: true,
+        reason: "Correct! It uses linkedin.com with HTTPS.",
+      },
+    ],
+  },
+  {
+    prompt: "Which detail is the safest way to check who actually owns a website link?",
+    options: [
+      {
+        text: "Check the root domain right before the first single slash (/)",
+        isSafe: true,
+        reason: "Correct! Everything before the first single slash tells you the real host/domain you are connecting to.",
+      },
+      {
+        text: "Trust the page because it has a padlock icon or mentions a bank name in the path",
+        isSafe: false,
+        reason: "Careful! Even scam sites can get HTTPS or put a bank's name in a subdomain or path.",
+      },
+    ],
+  },
+  {
+    prompt: "A message says 'Your account will be deleted in 2 hours unless you verify now.' What is this tactic?",
+    options: [
+      {
+        text: "Artificial urgency meant to make you rush without checking the link",
+        isSafe: true,
+        reason: "Correct! Scammers create panic and time pressure so you click and type details before thinking.",
+      },
+      {
+        text: "Proof that the message came from an official security team",
+        isSafe: false,
+        reason: "Not necessarily — fake alerts commonly use countdowns and threats to rush victims.",
+      },
+    ],
+  },
 ];
 
 function extractAllUrlsFromText(rawText) {
