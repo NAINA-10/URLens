@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from cache_store import cache_store
-from extractor import ML_FEATURE_NAMES, extract_url_data
+from extractor import ML_FEATURE_NAMES, extract_url_data, has_valid_web_host, normalize_url
 from threat_feeds import check_live_threat_feeds, refresh_threat_feeds
 
 _batch_executor = ThreadPoolExecutor(max_workers=5)
@@ -419,6 +419,12 @@ def scan_url(payload: ScanRequest):
     raw = payload.url.strip()
     if not raw or "." not in raw:
         raise HTTPException(status_code=400, detail="Please paste a valid website link (for example: google.com).")
+    normalized = normalize_url(raw)
+    if not has_valid_web_host(normalized):
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid website URL (for example, https://example.com)."
+        )
     return evaluate_single_url(raw, deep_html=True)
 
 

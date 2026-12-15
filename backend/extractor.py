@@ -11,6 +11,8 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse, urljoin
 import tldextract
 from top_domains import TOP_DOMAINS
+import socket
+from urllib.parse import urlparse
 
 try:
     import whois
@@ -296,6 +298,25 @@ def normalize_url(raw_url: str) -> str:
         url = "https://" + url
     return url
 
+def has_valid_web_host(normalized_url: str) -> bool:
+    parsed = urlparse(normalized_url)
+    host = (parsed.hostname or "").strip().lower()
+    if not host:
+        return False
+
+    # Reject single-label names (no dot) and common code/file extensions masquerading as hosts
+    non_web_suffixes = (
+        ".jsx", ".js", ".ts", ".tsx", ".py", ".html", ".css",
+        ".json", ".xml", ".txt", ".csv", ".pdf", ".png", ".jpg", ".jpeg", ".svg"
+    )
+    if "." not in host or host.endswith(non_web_suffixes):
+        return False
+
+    # Require a valid public IP or resolvable DNS record
+    if not is_safe_public_target(host):
+        return False
+
+    return True
 
 def calculate_entropy(text: str) -> float:
     if not text:
