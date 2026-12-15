@@ -1369,7 +1369,7 @@ export default function App() {
               </div>
               <div className="text-right text-xs text-slate-700">
                 <div>Checked: {scannedAt}</div>
-                <div>Engine: LightGBM / Random Forest + OpenPhish/URLhaus</div>
+                <div>Engine: LightGBM + OpenPhish/URLhaus</div>
               </div>
             </div>
             <div className="mt-3 text-xs font-mono break-all bg-slate-100 p-2 rounded">
@@ -1891,7 +1891,7 @@ export default function App() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-700/30">
-                        {benchmarksData.benchmarks.map((row, idx) => (
+                        {benchmarksData.benchmarks.filter((row)=> row.model=== "LightGBM Classifier").map((row, idx) => (
                           <tr
                             key={idx}
                             className={
